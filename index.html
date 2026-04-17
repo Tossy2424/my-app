@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Design 街づくりLABO — CREATING VALUE FOR PEOPLE'S LIVES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage:        #758b4c;
+      --sage-deep:   #4a5e2e;
+      --sage-dark:   #3a4e24;
+      --sage-light:  #e6ecd7;
+      --sage-pale:   #f5f8ee;
+      --charcoal:    #252520;
+      --charcoal-mid:#3d3d38;
+      --white:       #ffffff;
+      --cream:       #faf9f5;
+      --warm-gray:   #7a7a72;
+      --font-jp:     'Noto Sans JP', sans-serif;
+      --font-serif:  'Playfair Display', serif;
+      --font-thin:   'Cormorant Garamond', serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-jp); background: var(--white); color: var(--charcoal); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 7vw; height: 76px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      transition: box-shadow .3s;
+    }
+    .nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.07); }
+    .nav-logo img { height: 48px; width: auto; display: block; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 12px; font-weight: 400; letter-spacing: .12em;
+      color: var(--charcoal); text-decoration: none;
+      position: relative; padding-bottom: 3px;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      width:0; height:1px; background: var(--sage);
+      transition: width .3s;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      font-size: 11px; font-weight: 500; letter-spacing: .16em;
+      color: var(--white); background: var(--sage);
+      padding: 10px 26px; text-decoration: none;
+      transition: background .3s;
+    }
+    .nav-cta:hover { background: var(--sage-deep); }
+    .nav-burger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+    .nav-burger span { display:block; width:22px; height:1.5px; background: var(--charcoal); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; position: relative;
+      background: var(--cream);
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    /* Botanical SVG watermark in background — centered behind hero text */
+    .hero-deco {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(420px, 62vw, 820px);
+      max-width: 95vw;
+      opacity: .14;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hero-deco svg { width: 100%; height: auto; display: block; }
+    @media (max-width: 768px) {
+      .hero-deco { width: clamp(360px, 95vw, 560px); opacity: .12; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 120px 7vw 80px;
+      max-width: 700px;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 10px; font-weight: 500; letter-spacing: .28em;
+      color: var(--sage); margin-bottom: 28px;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .8s forwards .3s;
+    }
+    .hero-tag::before { content:''; width:28px; height:1px; background: var(--sage); }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(40px, 5.5vw, 72px);
+      font-weight: 500; line-height: 1.12;
+      color: var(--charcoal); letter-spacing: -.01em;
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp .8s forwards .5s;
+    }
+    .hero-title em { font-style: italic; color: var(--sage); }
+    .hero-title-jp {
+      font-family: var(--font-jp);
+      font-size: clamp(20px, 2.8vw, 34px);
+      font-weight: 300; letter-spacing: .08em;
+      color: var(--charcoal-mid); margin-top: 8px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s forwards .65s;
+    }
+    .hero-rule {
+      width: 60px; height: 2px; background: var(--sage);
+      margin: 32px 0; opacity: 0;
+      animation: fadeIn .8s forwards .8s;
+    }
+    .hero-desc {
+      font-size: 14px; font-weight: 300; line-height: 2.2;
+      color: var(--warm-gray); max-width: 440px;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .8s forwards .9s;
+    }
+    .hero-tagline {
+      margin-top: 12px;
+      font-family: var(--font-thin);
+      font-size: 13px; letter-spacing: .22em;
+      color: var(--sage); font-style: italic;
+      opacity: 0; animation: fadeIn .8s forwards 1.1s;
+    }
+    .hero-actions {
+      margin-top: 44px; display: flex; gap: 16px; flex-wrap: wrap;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp .8s forwards 1.1s;
+    }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:14px 32px; background: var(--sage);
+      color: var(--white); text-decoration:none;
+      font-size:12px; font-weight:500; letter-spacing:.14em;
+      transition: background .3s, transform .2s;
+    }
+    .btn-primary:hover { background: var(--sage-deep); transform: translateY(-2px); }
+    .btn-outline {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:14px 32px; border:1px solid var(--sage);
+      color: var(--sage); text-decoration:none;
+      font-size:12px; font-weight:400; letter-spacing:.14em;
+      transition: all .3s;
+    }
+    .btn-outline:hover { background: var(--sage); color: var(--white); }
+    .hero-scroll {
+      position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+      opacity:0; animation:fadeIn 1s forwards 1.6s;
+    }
+    .hero-scroll span { font-size:9px; letter-spacing:.3em; color: var(--warm-gray); }
+    .hero-scroll-bar { width:1px; height:44px; background:linear-gradient(to bottom, var(--sage), transparent); animation:scrollPulse 2s ease-in-out infinite; }
+
+    /* ── NEWS BAR ── */
+    .news-bar {
+      background: var(--sage-pale); border-bottom: 1px solid var(--sage-light);
+      padding: 14px 7vw; display:flex; align-items:center; gap:20px;
+    }
+    .news-label { font-size:10px; font-weight:500; letter-spacing:.22em; color:var(--sage); white-space:nowrap; }
+    .news-text { font-size:12px; font-weight:300; color:var(--warm-gray); }
+
+    /* ── SECTION BASE ── */
+    section { padding: 112px 7vw; }
+    .s-tag { font-size:10px; font-weight:500; letter-spacing:.28em; color:var(--sage); margin-bottom:14px; }
+    .s-title { font-family:var(--font-serif); font-size:clamp(28px, 3.5vw, 48px); font-weight:500; color:var(--charcoal); line-height:1.15; }
+    .s-sub { font-size:13px; font-weight:300; letter-spacing:.1em; color:var(--warm-gray); margin-top:6px; margin-bottom:52px; }
+
+    /* ── ABOUT ── */
+    .about { background: var(--white); }
+    .about-inner { display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:center; }
+    .about-text p { font-size:14px; font-weight:300; line-height:2.3; color:#505048; margin-bottom:18px; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+    .stat {
+      background: var(--sage-pale); padding:36px 28px;
+      position:relative; overflow:hidden;
+    }
+    .stat::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--sage); }
+    .stat-n { font-family:var(--font-serif); font-size:44px; font-weight:400; color:var(--charcoal); line-height:1; }
+    .stat-n sup { font-size:20px; }
+    .stat-l { font-size:11px; letter-spacing:.1em; color:var(--warm-gray); margin-top:6px; }
+
+    /* ── SERVICES ── */
+    .services { background: var(--sage-deep); }
+    .services .s-tag { color: rgba(255,255,255,.5); }
+    .services .s-title { color: var(--white); }
+    .services .s-sub { color: rgba(255,255,255,.35); }
+    .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+    .svc {
+      background: rgba(255,255,255,.04); padding:48px 36px;
+      position:relative; overflow:hidden;
+      transition: background .3s;
+    }
+    .svc::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+      background: var(--sage-light); transform:scaleX(0); transform-origin:left;
+      transition: transform .4s ease;
+    }
+    .svc:hover { background: rgba(255,255,255,.07); }
+    .svc:hover::after { transform:scaleX(1); }
+    .svc-n { font-family:var(--font-thin); font-size:56px; font-weight:300; color:rgba(255,255,255,.06); line-height:1; margin-bottom:20px; }
+    .svc-icon { width:44px; height:44px; margin-bottom:20px; }
+    .svc-name { font-size:17px; font-weight:500; color:var(--white); margin-bottom:6px; letter-spacing:.04em; }
+    .svc-en { font-family:var(--font-thin); font-size:12px; color:var(--sage-light); letter-spacing:.18em; margin-bottom:18px; font-style:italic; }
+    .svc-desc { font-size:13px; font-weight:300; color:rgba(255,255,255,.5); line-height:2; }
+
+    /* ── FEATURES ── */
+    .features { background: var(--cream); }
+    .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:48px; }
+    .feat { }
+    .feat-bar { width:28px; height:2px; background:var(--sage); margin-bottom:20px; }
+    .feat-title { font-size:16px; font-weight:500; color:var(--charcoal); margin-bottom:10px; letter-spacing:.04em; }
+    .feat-desc { font-size:13px; font-weight:300; color:var(--warm-gray); line-height:2; }
+
+    /* ── COMPANY ── */
+    .company { background: var(--white); }
+    .co-table { width:100%; border-collapse:collapse; margin-top:16px; }
+    .co-table tr { border-bottom:1px solid rgba(0,0,0,.06); }
+    .co-table tr:first-child { border-top:1px solid rgba(0,0,0,.06); }
+    .co-table th { width:180px; padding:22px 0; font-size:11px; font-weight:500; letter-spacing:.14em; color:var(--sage); text-align:left; vertical-align:top; }
+    .co-table td { padding:22px 0; font-size:14px; font-weight:300; color:#505048; line-height:1.9; }
+
+    /* ── CTA ── */
+    .cta { background: var(--sage); text-align:center; }
+    .cta .s-tag { color: rgba(255,255,255,.6); }
+    .cta .s-tag::before { display:none; }
+    .cta .s-title { color:var(--white); }
+    .cta .s-sub { color:rgba(255,255,255,.5); }
+    .cta-desc { font-size:14px; font-weight:300; color:rgba(255,255,255,.7); line-height:2.4; max-width:480px; margin:0 auto 44px; }
+    .btn-white {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:16px 40px; background:var(--white);
+      color:var(--sage-deep); text-decoration:none;
+      font-size:12px; font-weight:500; letter-spacing:.14em;
+      transition: all .3s;
+    }
+    .btn-white:hover { background:var(--charcoal); color:var(--white); }
+
+    /* ── FOOTER ── */
+    footer { background:#1a1c17; padding:60px 7vw 36px; }
+    .footer-top {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      padding-bottom:44px; border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .footer-logo img { height:52px; width:auto; filter:brightness(0) invert(1); opacity:.85; }
+    .footer-tagline { font-family:var(--font-thin); font-size:11px; letter-spacing:.2em; color:rgba(255,255,255,.3); margin-top:8px; }
+    .footer-nav { display:flex; gap:56px; }
+    .footer-nav-col h4 { font-size:9px; font-weight:500; letter-spacing:.24em; color:var(--sage-light); margin-bottom:14px; }
+    .footer-nav-col ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+    .footer-nav-col ul a { font-size:12px; font-weight:300; color:rgba(255,255,255,.4); text-decoration:none; transition:color .2s; }
+    .footer-nav-col ul a:hover { color:var(--sage-light); }
+    .footer-bottom { padding-top:28px; display:flex; justify-content:space-between; align-items:center; }
+    .footer-copy { font-size:11px; font-weight:300; color:rgba(255,255,255,.25); letter-spacing:.04em; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { to { opacity:1; } }
+    @keyframes scrollPulse { 0%,100%{opacity:.5; transform:scaleY(1);} 50%{opacity:.2; transform:scaleY(.7);} }
+
+    .reveal { opacity:0; transform:translateY(36px); transition:opacity .9s ease, transform .9s ease; }
+    .reveal.on { opacity:1; transform:translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      .nav { padding:0 20px; }
+      .nav-links, .nav-cta { display:none; }
+      .nav-burger { display:flex; }
+      section { padding:80px 6vw; }
+      .about-inner { grid-template-columns:1fr; gap:40px; }
+      .services-grid { grid-template-columns:1fr; }
+      .features-grid { grid-template-columns:1fr; gap:36px; }
+      .footer-top { flex-direction:column; gap:36px; }
+      .footer-nav { flex-wrap:wrap; gap:32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="nav" id="nav">
+  <div class="nav-logo">
+    <img src="logo.png" alt="Store Design 街づくりLABO">
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Service</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#company">Company</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">CONTACT</a>
+  <div class="nav-burger" id="burger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="top">
+  <!-- Botanical watermark -->
+  <div class="hero-deco" aria-hidden="true">
+    <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="250" cy="250" r="230" stroke="#758b4c" stroke-width="1" stroke-dasharray="4 6"/>
+      <path d="M250 80 C250 80 210 140 190 200 C170 260 200 300 250 320 C300 300 330 260 310 200 C290 140 250 80 250 80Z" stroke="#758b4c" stroke-width="1.2" fill="none"/>
+      <path d="M180 160 C160 140 130 150 120 180 C110 210 130 240 160 240 C180 240 200 220 200 200 C200 180 192 168 180 160Z" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M320 160 C340 140 370 150 380 180 C390 210 370 240 340 240 C320 240 300 220 300 200 C300 180 308 168 320 160Z" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M250 320 C250 320 220 360 215 400 C212 420 230 440 250 440 C270 440 288 420 285 400 C280 360 250 320 250 320Z" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <circle cx="250" cy="440" r="8" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M140 280 C110 290 90 320 100 350 C110 375 140 380 165 365" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M360 280 C390 290 410 320 400 350 C390 375 360 380 335 365" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <circle cx="180" cy="145" r="18" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M172 137 L188 153 M188 137 L172 153" stroke="#758b4c" stroke-width="1"/>
+      <circle cx="320" cy="145" r="18" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M312 137 L328 153 M328 137 L312 153" stroke="#758b4c" stroke-width="1"/>
+      <ellipse cx="145" cy="330" rx="14" ry="20" stroke="#758b4c" stroke-width="1" fill="none" transform="rotate(-30 145 330)"/>
+      <ellipse cx="355" cy="330" rx="14" ry="20" stroke="#758b4c" stroke-width="1" fill="none" transform="rotate(30 355 330)"/>
+      <path d="M230 200 Q240 185 250 200 Q260 215 270 200" stroke="#758b4c" stroke-width="1" fill="none"/>
+      <path d="M225 230 Q237 215 250 230 Q263 245 275 230" stroke="#758b4c" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">RESTAURANT MARKETING SPECIALIST</div>
+    <h1 class="hero-title">Store Design<br><em>街づくりLABO</em></h1>
+    <p class="hero-title-jp">飲食店マーケティングの専門チーム</p>
+    <div class="hero-rule"></div>
+    <p class="hero-desc">
+      WEB制作・グルメマーケティング・Google Map対策まで、<br>
+      外食産業の売上促進とブランド構築を一貫してサポート。<br>
+      あなたのお店の成長に、伴走します。
+    </p>
+    <p class="hero-tagline">— Creating Value for People's Lives —</p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">サービスを見る →</a>
+      <a href="#contact" class="btn-outline">無料相談はこちら</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-bar"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- ── NEWS BAR ── -->
+<div class="news-bar">
+  <span class="news-label">NEWS</span>
+  <span class="news-text">2026.04.17 &mdash; 外食特化型オウンドメディア、新コンテンツ公開のお知らせ</span>
+</div>
+
+<!-- ── ABOUT ── -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="reveal">
+      <p class="s-tag">About Us</p>
+      <h2 class="s-title">Connecting<br>Restaurants<br>& Customers</h2>
+      <p class="s-sub">飲食店と顧客をつなぐ、専門チーム</p>
+      <div class="about-text">
+        <p>Store Design 街づくりLABOは、飲食店・外食産業に特化したマーケティング支援の専門チームです。</p>
+        <p>Google Map対策（MEO）・WEB制作・グルメマーケティングを通じて、お店の売上促進とブランド構築を一貫してサポートします。</p>
+        <p>外食産業の現場を熟知したプロフェッショナルが、集客から顧客定着まで、あなたのお店の成長に伴走します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section class="services" id="services">
+  <div class="reveal">
+    <p class="s-tag">Our Services</p>
+    <h2 class="s-title">What We Do</h2>
+    <p class="s-sub">飲食店マーケティングの全領域をカバー</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="svc reveal">
+      <div class="svc-n">01</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none">
+        <rect x="6" y="10" width="32" height="24" rx="2" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+        <path d="M6 16h32" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+        <path d="M14 22h16M14 27h10" stroke="#a8c47a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="svc-name">WEB制作</div>
+      <div class="svc-en">Web Development</div>
+      <p class="svc-desc">飲食店の魅力を最大限に引き出すウェブサイトを制作。予約導線・メニュー表示・SEO最適化まで、集客につながるサイトを構築します。</p>
+    </div>
+
+    <div class="svc reveal">
+      <div class="svc-n">02</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M22 8 C14 8 8 14 8 22 C8 30 14 36 22 36 C30 36 36 30 36 22" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+        <path d="M28 8 L36 8 L36 16" stroke="#a8c47a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 22 L35 9" stroke="#a8c47a" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="22" r="4" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+      </svg>
+      <div class="svc-name">グルメマーケティング</div>
+      <div class="svc-en">Gourmet Marketing</div>
+      <p class="svc-desc">食べログ・ぐるなびなどのグルメメディア活用からSNS口コミ戦略まで。外食特化のマーケティングで集客力を高めます。</p>
+    </div>
+
+    <div class="svc reveal">
+      <div class="svc-n">03</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M22 8 C16 8 10 14 10 21 C10 30 22 38 22 38 C22 38 34 30 34 21 C34 14 28 8 22 8Z" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+        <circle cx="22" cy="21" r="5" stroke="#a8c47a" stroke-width="1.5"/>
+      </svg>
+      <div class="svc-name">Google Map対策</div>
+      <div class="svc-en">MEO / Google Maps</div>
+      <p class="svc-desc">Googleビジネスプロフィールの最適化で地図検索上位表示を実現。「近くの○○」で見つけてもらえるお店づくりをサポートします。</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features" id="features">
+  <div class="reveal">
+    <p class="s-tag">Why Choose Us</p>
+    <h2 class="s-title">Our Strengths</h2>
+    <p class="s-sub">私たちが選ばれる理由</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat reveal">
+      <div class="feat-bar"></div>
+      <h3 class="feat-title">外食産業に特化</h3>
+      <p class="feat-desc">飲食業界だけに集中しているからこそ、業界特有の課題と解決策を熟知。一般的なマーケティング会社では得られない専門性を提供します。</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-bar"></div>
+      <h3 class="feat-title">一気通貫のサポート</h3>
+      <p class="feat-desc">WEB制作からMEO対策、グルメマーケティングまで、一社でまとめて依頼可能。連携した戦略で相乗効果を生み出します。</p>
+    </div>
+    <div class="feat reveal">
+      <div class="feat-bar"></div>
+      <h3 class="feat-title">オウンドメディア運営</h3>
+      <p class="feat-desc">外食特化型オウンドメディアの企画・開発・運営も手掛け、業界内でのブランド認知向上と長期的な集客基盤づくりを支援します。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPANY ── -->
+<section class="company" id="company">
+  <div class="reveal">
+    <p class="s-tag">Company</p>
+    <h2 class="s-title">About Company</h2>
+    <p class="s-sub">会社概要</p>
+  </div>
+  <table class="co-table reveal">
+    <tr>
+      <th>会社名</th>
+      <td>Store Design 街づくりLABO</td>
+    </tr>
+    <tr>
+      <th>事業内容</th>
+      <td>
+        WEB制作 ／ グルメマーケティング ／ Google Map対策（MEO）<br>
+        売上促進・ブランド構築支援<br>
+        外食特化型オウンドメディアの企画・開発・運営<br>
+        外食特化型集客コンサルティング支援
+      </td>
+    </tr>
+  </table>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta" id="contact">
+  <div class="reveal">
+    <p class="s-tag">Contact</p>
+    <h2 class="s-title" style="color:var(--white)">お気軽に<br>ご相談ください</h2>
+    <p class="s-sub" style="color:rgba(255,255,255,.5);margin-bottom:32px">まずは無料相談から</p>
+    <p class="cta-desc">
+      飲食店の集客・マーケティングについてお悩みでしたら、<br>
+      まずはお気軽にご相談ください。<br>
+      無料ヒアリングにて、最適な支援内容をご提案します。
+    </p>
+    <a href="mailto:katsuki@itto-create.co.jp" class="btn-white">お問い合わせ・無料相談 →</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">
+        <img src="logo.png" alt="Store Design 街づくりLABO">
+      </div>
+      <p class="footer-tagline">CREATING VALUE FOR PEOPLE'S LIVES</p>
+    </div>
+    <nav class="footer-nav">
+      <div class="footer-nav-col">
+        <h4>COMPANY</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#company">会社概要</a></li>
+        </ul>
+      </div>
+      <div class="footer-nav-col">
+        <h4>SERVICE</h4>
+        <ul>
+          <li><a href="#services">WEB制作</a></li>
+          <li><a href="#services">グルメマーケティング</a></li>
+          <li><a href="#services">Google Map対策</a></li>
+        </ul>
+      </div>
+      <div class="footer-nav-col">
+        <h4>CONTACT</h4>
+        <ul>
+          <li><a href="mailto:katsuki@itto-create.co.jp">お問い合わせ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 Store Design 街づくりLABO. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll shadow
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Intersection Observer for reveal animations
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        const delay = e.target.dataset.d || 0;
+        setTimeout(() => e.target.classList.add('on'), +delay);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  // Stagger siblings
+  document.querySelectorAll('.services-grid .svc, .features-grid .feat, .stats .stat').forEach((el, i) => {
+    el.dataset.d = i * 90;
+  });
+
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
